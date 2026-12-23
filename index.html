@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Révisions</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="barre">
+    <button type="button" class="lien-accueil" id="btn-accueil" aria-label="Retour à l'accueil">📚 Révisions</button>
+    <span class="fil" id="fil"></span>
+  </header>
+  <main id="app" tabindex="-1" aria-live="polite">
+    <p class="chargement">Chargement…</p>
+  </main>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="vendor/katex/contrib/mhchem.min.js"></script>
+  <!-- Données produites par generator/generate.py ; absentes si le générateur n'a jamais été lancé. -->
+  <script src="data/donnees.js" onerror="window.QUIZ_DATA_ABSENT = true"></script>
+  <script src="app.js"></script>
+</body>
+</html>
