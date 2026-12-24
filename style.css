@@ -192,3 +192,9 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
   .score .nom { flex-basis: 100%; }
   .vf { grid-template-columns: 1fr; }
 }
+
+/* Code (cours d'informatique) */
+code { font-family: ui-monospace, "Cascadia Code", Consolas, Menlo, "DejaVu Sans Mono", monospace; font-size: .92em; }
+:not(pre) > code { background: var(--fond); border: 1px solid var(--bord); border-radius: 5px; padding: .05em .3em; overflow-wrap: anywhere; }
+pre.code { background: var(--fond); border: 1px solid var(--bord); border-radius: 8px; padding: .75rem 1rem; margin: .75rem 0; overflow-x: auto; font-size: .95rem; font-weight: 400; line-height: 1.5; text-align: left; white-space: pre; }
+.enonce-court { font-weight: 600; margin: 1em 0; }

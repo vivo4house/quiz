@@ -32,6 +32,15 @@ function el(tag, attrs = {}, ...enfants) {
   return n;
 }
 
+/** Texte avec du code : `x = 3` dans une phrase, ou un bloc entre deux lignes ```. Le reste est inchangé. */
+function riche(s) {
+  return String(s).split(/(```[\s\S]*?```|`[^`]+`)/).filter(Boolean).map((m) => {
+    if (m.length > 6 && m.startsWith("```")) return el("pre", { class: "code" }, el("code", {}, m.slice(3, -3).replace(/^\n|\s+$/g, "")));
+    if (m.length > 2 && m.startsWith("`")) return el("code", {}, m.slice(1, -1));
+    return m;
+  });
+}
+
 /** Affiche une vue : vide la page, rend les formules, place le focus. */
 function afficher(titreFil, ...contenu) {
   if (ecouteurClavier) { document.removeEventListener("keydown", ecouteurClavier); ecouteurClavier = null; }
@@ -380,7 +389,7 @@ function vueQuestion(S) {
     const boite = el("div", { class: "correction " + (juste ? "juste" : "faux") },
       el("div", { class: "verdict" }, juste ? "✓ Juste" : "✗ Faux"),
       !juste && bonneReponseTexte ? el("p", {}, el("strong", {}, "Bonne réponse : "), bonneReponseTexte) : null,
-      el("p", {}, q.explication),
+      el("p", {}, riche(q.explication)),
       el("div", { class: "ref" }, `Voir cours, ${q.pages.length > 1 ? "p. " + q.pages.join(", ") : "p. " + q.pages[0]}`));
     const pied = el("div", { class: "pied" });
     if (!juste && q.type === "reponse_courte") {
@@ -412,7 +421,7 @@ function vueQuestion(S) {
   if (q.type === "qcm") {
     const ordre = melanger([0, 1, 2, 3]);
     const boutons = ordre.map((idx, k) => el("button", { type: "button", onclick: () => choisir(k) },
-      el("span", { class: "touche", "aria-hidden": "true" }, String(k + 1)), el("span", {}, q.choix[idx])));
+      el("span", { class: "touche", "aria-hidden": "true" }, String(k + 1)), el("span", {}, riche(q.choix[idx]))));
     const choisir = (k) => {
       if (repondu) return;
       const juste = ordre[k] === q.reponse;
@@ -479,7 +488,7 @@ function vueQuestion(S) {
       el("span", { style: `width:${(100 * (S.i + 1)) / total}%` })),
     el("div", { class: "carte" },
       el("span", { class: "badge" }, libelles[q.type] + " · " + "★".repeat(q.difficulte)),
-      el("div", { class: "enonce" }, q.enonce),
+      el("div", { class: "enonce" }, riche(q.enonce)),
       zone,
       correction),
     el("div", { class: "pied" }, el("button", { class: "discret", onclick: () => {
@@ -597,15 +606,15 @@ function vueFinSeance(S) {
       el("h2", {}, `Questions ratées (${ratees.length})`),
       ratees.map(({ q }) => el("div", { class: "carte" },
         el("p", { class: "doux petit" }, `${nomChapitre(q._chap)} · ${q._theme.titre}`),
-        el("p", { style: "font-weight:600" }, q.enonce),
+        el("div", { class: "enonce-court" }, riche(q.enonce)),
         el("p", {}, el("strong", {}, "Réponse : "), texteBonneReponse(q)),
-        el("p", {}, q.explication),
+        el("p", {}, riche(q.explication)),
         el("p", { class: "doux petit" }, `Voir cours, p. ${q.pages.join(", ")}`)))) : null);
 }
 
 function texteBonneReponse(q) {
   switch (q.type) {
-    case "qcm": return q.choix[q.reponse];
+    case "qcm": return riche(q.choix[q.reponse]);
     case "vrai_faux": return q.reponse ? "Vrai" : "Faux";
     case "reponse_courte": return q.reponses_acceptees[0];
     case "numerique": return `${formaterNombre(q.reponse)}${q.unite ? " " + q.unite : ""}`;
@@ -643,8 +652,8 @@ function vueCarte(S) {
   let retournee = false;
   const carte = el("div", { class: "flashcard", role: "button", tabindex: "0", "aria-label": "Retourner la carte" },
     el("div", { class: "interieur" },
-      el("div", { class: "face recto" }, el("div", { class: "contenu" }, f.recto), el("span", { class: "indication" }, "Cliquez ou appuyez sur Espace pour retourner")),
-      el("div", { class: "face verso", "aria-hidden": "true" }, el("div", { class: "contenu" }, f.verso),
+      el("div", { class: "face recto" }, el("div", { class: "contenu" }, riche(f.recto)), el("span", { class: "indication" }, "Cliquez ou appuyez sur Espace pour retourner")),
+      el("div", { class: "face verso", "aria-hidden": "true" }, el("div", { class: "contenu" }, riche(f.verso)),
         el("span", { class: "indication" }, `Voir cours, p. ${f.pages.join(", ")}`))));
   const boutons = el("div", { class: "actions", style: "visibility:hidden" },
     el("button", { class: "danger", onclick: () => noter(false) }, "À revoir (2)"),
